@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import {register,login,me} from '../controllers/auth.js';
+import * as restaurants from '../controllers/restaurants.js';
+import * as orders from '../controllers/orders.js';
+import * as payments from '../controllers/payments.js';
+import * as delivery from '../controllers/delivery.js';
+import {requireAuth,allowRoles} from '../middleware/auth.js';
+import {asyncHandler as ah} from '../utils/asyncHandler.js';
+const r=Router();
+r.post('/auth/register',ah(register)); r.post('/auth/login',ah(login)); r.get('/auth/me',requireAuth,ah(me));
+r.get('/restaurants',ah(restaurants.list)); r.post('/restaurants',requireAuth,allowRoles('restaurant_owner'),ah(restaurants.create));
+r.get('/restaurants/:restaurantId/menu',ah(restaurants.menu)); r.post('/restaurants/:restaurantId/menu',requireAuth,allowRoles('restaurant_owner'),ah(restaurants.addItem));
+r.post('/orders',requireAuth,allowRoles('customer'),ah(orders.place)); r.get('/orders/my',requireAuth,ah(orders.mine)); r.patch('/orders/:id/status',requireAuth,allowRoles('restaurant_owner','delivery_partner'),ah(orders.status));
+r.post('/payments/simulate',requireAuth,allowRoles('customer'),ah(payments.simulate));
+r.patch('/delivery/availability',requireAuth,allowRoles('delivery_partner'),ah(delivery.availability)); r.patch('/delivery/location',requireAuth,allowRoles('delivery_partner'),ah(delivery.location)); r.get('/delivery/nearby',requireAuth,allowRoles('restaurant_owner'),ah(delivery.nearby)); r.patch('/delivery/orders/:orderId/assign',requireAuth,allowRoles('restaurant_owner'),ah(delivery.assign));
+export default r;

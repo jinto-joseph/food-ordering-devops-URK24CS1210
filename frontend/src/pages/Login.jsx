@@ -1,0 +1,4 @@
+import{useState}from'react';import{Link,useNavigate}from'react-router-dom';import{useAuth}from'../context/AuthContext.jsx';
+export default function Login(){const{login}=useAuth(),nav=useNavigate();const[email,S]=useState(''),[password,P]=useState(''),[error,E]=useState('');
+async function submit(e){e.preventDefault();try{await login(email,password);nav('/')}catch(x){E(x.response?.data?.message||'Login failed')}}
+return <main className="card auth"><h1>Welcome to FoodRush</h1><form onSubmit={submit}><label>Email<input type="email" required value={email} onChange={e=>S(e.target.value)}/></label><label>Password<input type="password" required value={password} onChange={e=>P(e.target.value)}/></label><button>Sign in</button></form><p className="error">{error}</p><Link to="/register">Create an account</Link></main>}

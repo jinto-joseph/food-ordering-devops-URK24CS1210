@@ -1,0 +1,3 @@
+import{useState}from'react';import api from'../../services/api.js';
+export default function Dashboard(){const[online,S]=useState(false),[message,M]=useState('');async function toggle(){try{const next=!online;await api.patch('/delivery/availability',{isAvailable:next});S(next);M(next?'You are online.':'You are offline.')}catch(e){M(e.response?.data?.message||'Could not update status')}}
+return <main><h1>Delivery partner dashboard</h1><article className="card"><h2>{online?'Online':'Offline'}</h2><button onClick={toggle}>{online?'Go offline':'Go online'}</button><p>{message}</p></article><article className="card"><h2>Live delivery map</h2><p>Leaflet map and assigned deliveries are planned for the next frontend stage.</p></article></main>}

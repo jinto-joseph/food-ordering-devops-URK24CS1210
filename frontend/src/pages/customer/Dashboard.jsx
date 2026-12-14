@@ -1,0 +1,3 @@
+import{useEffect,useState}from'react';import api from'../../services/api.js';
+export default function Dashboard(){const[restaurants,S]=useState([]),[orders,O]=useState([]);useEffect(()=>{api.get('/restaurants').then(r=>S(r.data.data.restaurants));api.get('/orders/my').then(r=>O(r.data.data.orders)).catch(()=>{})},[]);
+return <main><h1>Discover food</h1><h2>Restaurants</h2><div className="grid">{restaurants.map(r=><article className="card" key={r._id}><h3>{r.name}</h3><p>{r.description}</p><p>{r.cuisine?.join(' · ')}</p><small>{r.address}</small></article>)}</div>{!restaurants.length&&<p>No restaurants listed yet.</p>}<h2>Your orders</h2>{orders.map(o=><article className="card" key={o._id}>#{o._id.slice(-6)} · {o.status} · ₹{o.total}</article>)}</main>}
